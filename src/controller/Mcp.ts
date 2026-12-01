@@ -269,8 +269,8 @@ export default class Mcp implements Icontroller {
             });
     };
 
-    apiAdVerify = async (): Promise<string> => {
-        return fetch(`${helperSrc.URL_MCP}/ad-verify`, {
+    apiAdCheck = async (): Promise<string> => {
+        return fetch(`${helperSrc.URL_MCP}/ad-check`, {
             method: "GET",
             headers: {
                 Cookie: session.data.mcpCookie,
@@ -303,7 +303,7 @@ export default class Mcp implements Icontroller {
                 return json.response.state;
             })
             .catch((error: Error) => {
-                helperSrc.writeLog("Mcp.ts - apiAdVerify() - fetch() - catch()", error.message);
+                helperSrc.writeLog("Mcp.ts - apiAdCheck() - fetch() - catch()", error.message);
 
                 this.variableObject.isOfflineMcp.state = true;
 

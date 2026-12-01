@@ -101,7 +101,7 @@ export default class Index implements Icontroller {
 
                     isIntervalRunning = true;
 
-                    const state = await this.controllerMcp.apiAdVerify();
+                    const state = await this.controllerMcp.apiAdCheck();
 
                     if (state !== "ongoing" || intervalCount >= this.iterationCount) {
                         clearInterval(this.intervalAd);
