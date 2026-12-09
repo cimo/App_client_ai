@@ -568,16 +568,6 @@ export const right = (variableObject: modelMenuItem.Ivariable, methodObject: mod
                                                                     </div>
                                                                     <div
                                                                         class={() =>
-                                                                            variableObject.workspaceInfoTab.state === "metadata" ? "active" : ""
-                                                                        }
-                                                                        onClick={() => {
-                                                                            methodObject.onClickWorkspaceInfoTab("metadata");
-                                                                        }}
-                                                                    >
-                                                                        Metadata
-                                                                    </div>
-                                                                    <div
-                                                                        class={() =>
                                                                             variableObject.workspaceInfoTab.state === "note" ? "active" : ""
                                                                         }
                                                                         onClick={() => {
@@ -585,6 +575,16 @@ export const right = (variableObject: modelMenuItem.Ivariable, methodObject: mod
                                                                         }}
                                                                     >
                                                                         Note
+                                                                    </div>
+                                                                    <div
+                                                                        class={() =>
+                                                                            variableObject.workspaceInfoTab.state === "metadata" ? "active" : ""
+                                                                        }
+                                                                        onClick={() => {
+                                                                            methodObject.onClickWorkspaceInfoTab("metadata");
+                                                                        }}
+                                                                    >
+                                                                        Metadata
                                                                     </div>
                                                                 </div>
                                                                 <div class="info_data_wrapper">
@@ -615,6 +615,21 @@ export const right = (variableObject: modelMenuItem.Ivariable, methodObject: mod
                                                                                                 jsmvcfw-elementHookName="elementInputWorkspaceInfoTag"
                                                                                                 type="text"
                                                                                             ></input>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            );
+                                                                        } else if (variableObject.workspaceInfoTab.state === "note") {
+                                                                            resultList.push(
+                                                                                <div class="info_note_wrapper">
+                                                                                    <div class="form_wrapper">
+                                                                                        <div class="field">
+                                                                                            <textarea
+                                                                                                jsmvcfw-elementHookName="elementInputWorkspaceInfoNote"
+                                                                                                rows="4"
+                                                                                            >
+                                                                                                {variableObject.workspaceInfoItem.state.note}
+                                                                                            </textarea>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -664,21 +679,6 @@ export const right = (variableObject: modelMenuItem.Ivariable, methodObject: mod
                                                                                                 type="text"
                                                                                                 readonly
                                                                                             ></input>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            );
-                                                                        } else if (variableObject.workspaceInfoTab.state === "note") {
-                                                                            resultList.push(
-                                                                                <div class="info_note_wrapper">
-                                                                                    <div class="form_wrapper">
-                                                                                        <div class="field">
-                                                                                            <textarea
-                                                                                                jsmvcfw-elementHookName="elementInputWorkspaceInfoNote"
-                                                                                                rows="4"
-                                                                                            >
-                                                                                                {variableObject.workspaceInfoItem.state.note}
-                                                                                            </textarea>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
