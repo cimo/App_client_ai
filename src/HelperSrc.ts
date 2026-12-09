@@ -376,6 +376,20 @@ export const fileDetail = async (value: string, buffer?: Uint8Array, isOnlyByte 
     return resultObject;
 };
 
+export const trailingSlashDelete = (value: string): string => {
+    let indexEnd = value.length;
+
+    for (let a = value.length - 1; a >= 0; a--) {
+        if (value[a] !== "/") {
+            break;
+        }
+
+        indexEnd = a;
+    }
+
+    return value.substring(0, indexEnd);
+};
+
 // Custom
 export const apiResponseJson = async (
     resultApi: Response,

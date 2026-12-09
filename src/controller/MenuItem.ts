@@ -134,7 +134,7 @@ export default class MenuItem implements Icontroller {
                 const itemDetail = await helperSrc.fileDetail(item);
 
                 if (!itemDetail.baseName) {
-                    const folderName = item.replace(/\/+$/, "").split("/").pop() ?? "";
+                    const folderName = helperSrc.trailingSlashDelete(item).split("/").pop() ?? "";
 
                     const indexFolder = this.variableObject.workspaceCurrentFolderList.state.indexOf(folderName);
 

@@ -260,7 +260,7 @@ export default class LlmOpenAi {
             const llm = this.controllerChat.selectedLlm();
 
             if (llm) {
-                fetch(`${llm.url.replace(/\/+$/, "")}/responses`, {
+                fetch(`${helperSrc.trailingSlashDelete(llm.url)}/responses`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",

@@ -114,7 +114,7 @@ export default class LlmAnthropic {
             const llm = this.controllerChat.selectedLlm();
 
             if (llm) {
-                fetch(`${llm.url.replace(/\/+$/, "")}/messages`, {
+                fetch(`${helperSrc.trailingSlashDelete(llm.url)}/messages`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
