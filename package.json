@@ -24,12 +24,12 @@
         "tauri_build_windows_x86_64": "tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc"
     },
     "dependencies": {
-        "@cimo/jsmvcfw": "1.7.52",
-        "@tauri-apps/api": "2.12.1",
-        "@tauri-apps/plugin-dialog": "2.7.3",
-        "@tauri-apps/plugin-fs": "2.5.2",
-        "@tauri-apps/plugin-http": "2.6.1",
-        "@tauri-apps/plugin-opener": "2.5.5",
+        "@cimo/jsmvcfw": "1.7.53",
+        "@tauri-apps/api": "2.13.0",
+        "@tauri-apps/plugin-dialog": "2.9.0",
+        "@tauri-apps/plugin-fs": "2.8.0",
+        "@tauri-apps/plugin-http": "2.10.0",
+        "@tauri-apps/plugin-opener": "2.7.3",
         "marked": "18.0.13"
     },
     "devDependencies": {
@@ -37,12 +37,12 @@
         "@types/express": "5.0.0",
         "@types/cookie-parser": "1.4.8",
         "@types/cors": "2.8.17",
-        "@typescript-eslint/parser": "8.65.0",
-        "@typescript-eslint/eslint-plugin": "8.65.0",
+        "@typescript-eslint/parser": "8.75.0",
+        "@typescript-eslint/eslint-plugin": "8.75.0",
         "typescript": "5.7.2",
         "nodemon": "3.1.14",
         "prettier": "3.4.2",
-        "eslint": "10.10.0",
+        "eslint": "10.16.0",
         "eslint-plugin-prettier": "5.5.6",
         "sass": "1.102.0",
         "webpack": "5.105.0",
@@ -52,7 +52,9 @@
         "html-webpack-plugin": "5.6.8",
         "compression-webpack-plugin": "12.0.0",
         "esbuild-loader": "4.5.0",
-        "@tauri-apps/cli": "2.9.5"
+        "@tauri-apps/cli": "2.13.0"
     },
-    "overrides": {}
+    "overrides": {
+        "minimatch": "11.0.12"
+    }
 }
