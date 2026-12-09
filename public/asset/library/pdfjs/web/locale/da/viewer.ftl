@@ -153,6 +153,27 @@ pdfjs-document-properties-linearized = Hurtig web-visning:
 pdfjs-document-properties-linearized-yes = Ja
 pdfjs-document-properties-linearized-no = Nej
 pdfjs-document-properties-close-button = Luk
+pdfjs-digital-signature-properties-view-certificate = Vis certifikat
+# Shown beneath an invalid signature card to explain why verification
+# failed. The text comes from NSS (e.g. "Signature integrity has been
+# compromised", "PKCS#7 signature could not be parsed") and is not
+# itself localized — it is the underlying error message produced by
+# the verification backend.
+# Variables:
+#   $reason (String) - error message describing why the signature
+#                      could not be verified.
+pdfjs-digital-signature-properties-reason = Årsag: { $reason }
+# Variables:
+#   $dateObj (Date) - the signing time from the /Sig dict's /M entry.
+pdfjs-digital-signature-properties-timestamp = Tidsstempel: { DATETIME($dateObj, dateStyle: "short", timeStyle: "medium") }
+# Variables:
+#   $count (Number) - number of nested sub-signatures (one per earlier
+#                     incremental revision of the document).
+pdfjs-digital-signature-properties-sub-signatures =
+    { $count ->
+        [one] Under-signatur ({ $count })
+       *[other] Under-signaturer ({ $count })
+    }
 
 ## Print
 
@@ -166,23 +187,6 @@ pdfjs-printing-not-ready = Advarsel: PDF-filen er ikke fuldt indlæst til udskri
 
 ## Tooltips and alt text for side panel toolbar buttons
 
-pdfjs-toggle-sidebar-button =
-    .title = Slå sidepanel til eller fra
-pdfjs-toggle-sidebar-notification-button =
-    .title = Slå sidepanel til eller fra (dokumentet indeholder disposition/vedhæftede filer/lag)
-pdfjs-toggle-sidebar-button-label = Slå sidepanel til eller fra
-pdfjs-document-outline-button =
-    .title = Vis dokumentets disposition (dobbeltklik for at udvide/sammenfolde alle elementer)
-pdfjs-document-outline-button-label = Dokument-disposition
-pdfjs-attachments-button =
-    .title = Vis vedhæftede filer
-pdfjs-attachments-button-label = Vedhæftede filer
-pdfjs-layers-button =
-    .title = Vis lag (dobbeltklik for at nulstille alle lag til standard-tilstanden)
-pdfjs-layers-button-label = Lag
-pdfjs-thumbs-button =
-    .title = Vis miniaturer
-pdfjs-thumbs-button-label = Miniaturer
 pdfjs-current-outline-item-button =
     .title = Find det aktuelle dispositions-element
 pdfjs-current-outline-item-button-label = Aktuelt dispositions-element
@@ -193,10 +197,6 @@ pdfjs-additional-layers = Yderligere lag
 
 ## Thumbnails panel item (tooltip and alt text for images)
 
-# Variables:
-#   $page (Number) - the page number
-pdfjs-thumb-page-title =
-    .title = Side { $page }
 # Variables:
 #   $page (Number) - the page number
 pdfjs-thumb-page-canvas =
@@ -214,8 +214,8 @@ pdfjs-thumb-page-title1 =
 ## Find panel button title and messages
 
 pdfjs-find-input =
-    .title = Find
     .placeholder = Find i dokument…
+    .title = Find
 pdfjs-find-previous-button =
     .title = Find den forrige forekomst
 pdfjs-find-previous-button-label = Forrige
@@ -310,16 +310,16 @@ pdfjs-editor-highlight-button =
     .title = Fremhæv
 pdfjs-editor-highlight-button-label = Fremhæv
 pdfjs-highlight-floating-button1 =
-    .title = Fremhæv
     .aria-label = Fremhæv
+    .title = Fremhæv
 pdfjs-highlight-floating-button-label = Fremhæv
 pdfjs-comment-floating-button =
-    .title = Kommenter
     .aria-label = Kommenter
+    .title = Kommenter
 pdfjs-comment-floating-button-label = Kommenter
 pdfjs-editor-comment-button =
-    .title = Kommentar
     .aria-label = Kommentar
+    .title = Kommentar
 pdfjs-editor-comment-button-label = Kommentar
 pdfjs-editor-signature-button =
     .title = Tilføj signatur
@@ -333,6 +333,12 @@ pdfjs-editor-highlight-editor =
 # “Drawing” is a noun, the string is used on the editor for drawings.
 pdfjs-editor-ink-editor =
     .aria-label = Redigering af tegninger
+# Used when a signature editor is selected/hovered.
+# Variables:
+#   $description (String) - a string describing/labeling the signature.
+pdfjs-editor-signature-editor2 =
+    .aria-description = Redigering af signatur: { $description }
+    .aria-label = Redigering af signatur
 # Used when a signature editor is selected/hovered.
 # Variables:
 #   $description (String) - a string describing/labeling the signature.
@@ -392,8 +398,8 @@ pdfjs-editor-comments-sidebar-title =
        *[other] Kommentarer
     }
 pdfjs-editor-comments-sidebar-close-button =
-    .title = Luk sidepanelet
     .aria-label = Luk sidepanelet
+    .title = Luk sidepanelet
 pdfjs-editor-comments-sidebar-close-button-label = Luk sidepanelet
 # Instructional copy to add a comment by selecting text or an annotations.
 pdfjs-editor-comments-sidebar-no-comments1 = Har du fundet noget interessant? Fremhæv det og gem en kommentar.
@@ -516,13 +522,6 @@ pdfjs-editor-alt-text-settings-dialog-label = Indstillinger for alternativ tekst
 pdfjs-editor-alt-text-settings-automatic-title = Automatisk alternativ tekst
 pdfjs-editor-alt-text-settings-create-model-button-label = Opret alternativ tekst automatisk
 pdfjs-editor-alt-text-settings-create-model-description = Foreslår beskrivelser for at hjælpe folk, der ikke kan se billedet, eller når billedet ikke indlæses.
-# Variables:
-#   $totalSize (Number) - the total size (in MB) of the AI model.
-pdfjs-editor-alt-text-settings-download-model-label = AI-model til at oprette alternative tekster ({ $totalSize } MB)
-pdfjs-editor-alt-text-settings-ai-model-description = Kører lokalt på din enhed, så dine data forbliver private. Påkrævet for at anvende automatisk alternativ tekst.
-pdfjs-editor-alt-text-settings-delete-model-button = Slet
-pdfjs-editor-alt-text-settings-download-model-button = Hent
-pdfjs-editor-alt-text-settings-downloading-model-button = Henter…
 pdfjs-editor-alt-text-settings-editor-title = Redigering af alternativ tekst
 pdfjs-editor-alt-text-settings-show-dialog-button-label = Vis redigering af alternativ tekst med det samme, når et billede tilføjes
 pdfjs-editor-alt-text-settings-show-dialog-description = Hjælper dig med at sikre, at alle dine billeder har alternativ tekst.
@@ -659,6 +658,8 @@ pdfjs-views-manager-view-selector-button =
     .title = Visninger
 pdfjs-views-manager-view-selector-button-label = Visninger
 pdfjs-views-manager-pages-title = Sider
+pdfjs-views-manager-outlines-title1 = Dokument-disposition
+    .title = Dokument-disposition (dobbeltklik for at udvide/sammenfolde alle elementer)
 pdfjs-views-manager-attachments-title = Vedhæftede filer
 pdfjs-views-manager-layers-title1 = Lag
     .title = Lag (dobbeltklik for at nulstille alle lag til standard-tilstanden)
@@ -705,6 +706,10 @@ pdfjs-views-manager-pages-status-undo-delete-label =
     }
 pdfjs-views-manager-pages-status-waiting-ready-label = Gør din fil klar…
 pdfjs-views-manager-pages-status-waiting-uploading-label = Uploader fil…
+pdfjs-views-manager-status-warning-cut-label = Kunne ikke klippe. Opdater siden, og prøv igen.
+pdfjs-views-manager-status-warning-copy-label = Kunne ikke kopiere. Opdater siden, og prøv igen.
+pdfjs-views-manager-status-warning-delete-label = Kunne ikke slette. Opdater siden, og prøv igen.
+pdfjs-views-manager-status-warning-save-label = Kunne ikke gemme. Opdater siden, og prøv igen.
 pdfjs-views-manager-status-undo-button-label = Fortryd
 pdfjs-views-manager-status-done-button-label = Færdig
 pdfjs-views-manager-status-close-button =
@@ -723,6 +728,74 @@ pdfjs-new-badge-content = NY
 pdfjs-views-manager-waiting-for-file = Uploader fil…
 pdfjs-toggle-views-manager-button1 =
     .title = Håndter sider
+
+## Digital signature properties (signature verification panel)
+
+pdfjs-digital-signature-properties-button =
+    .aria-label = Egenskaber for digitale signaturer
+    .title = Egenskaber for digitale signaturer
+pdfjs-digital-signature-properties-button-label = Egenskaber for digitale signaturer
+
+## Banner shown above the signature list summarising the overall
+## verification state of the document. Each variant is selected by the
+## viewer based on the worst per-signature status; one signature is
+## enough to lower the banner.
+##
+## Variables:
+##   $count (Number) - number of signatures at the worst level.
+
+pdfjs-digital-signature-properties-banner-verified = Dokumentet blev underskrevet med en gyldig digital signatur
+pdfjs-digital-signature-properties-banner-unknown =
+    { $count ->
+        [one] Dokumentet er signeret, men { $count } digital signatur kunne ikke bekræftes
+       *[other] Dokumentet er signeret, men { $count } digitale signaturer kunne ikke bekræftes
+    }
+pdfjs-digital-signature-properties-banner-untrusted =
+    { $count ->
+        [one] Dokument signeret med { $count } certifikat, der ikke er tillid til
+       *[other] Dokument signeret med { $count } certifikater, der ikke er tillid til
+    }
+pdfjs-digital-signature-properties-banner-expired =
+    { $count ->
+        [one] Dokument signeret med { $count } udløbet certifikat
+       *[other] Dokument signeret med { $count } udløbne certifikater
+    }
+pdfjs-digital-signature-properties-banner-invalid =
+    { $count ->
+        [one] Dokumentet har { $count } ugyldig digitale signatur
+       *[other] Dokumentet har { $count } ugyldige digitale signaturer
+    }
+pdfjs-digital-signature-properties-banner-revoked =
+    { $count ->
+        [one] Dokument signeret med { $count } tilbagekaldt certifikat
+       *[other] Dokument signeret med { $count } tilbagekaldte certifikater
+    }
+
+## Per-signature status row. Only three distinct strings are needed:
+## the signature crypto either verified (the cert chain may still be
+## untrusted/expired/revoked, but that's surfaced on the cert row
+## below), or it failed, or its sub-format isn't supported.
+
+pdfjs-digital-signature-properties-status-verified = Status: Signatur bekræftet
+pdfjs-digital-signature-properties-status-invalid = Status: Signatur ugyldig
+pdfjs-digital-signature-properties-status-unknown = Status: Kan ikke bekræftes (ikke understøttet)
+
+## Per-signature certificate row. The variants with an issuer / date in
+## parentheses embed fully-localized context — no English fall-through.
+##
+## Variables:
+##   $issuer (String) - issuer or subject common name from the cert.
+##   $dateObj (Date)  - notAfter date for the expired-with-date form.
+
+pdfjs-digital-signature-properties-certificate-trusted = Certifikat: Der er tillid til ({ $issuer })
+pdfjs-digital-signature-properties-certificate-unknown = Certifikat: Ikke tilgængelig
+pdfjs-digital-signature-properties-certificate-untrusted = Certifikat: Der ikke er tillid til
+pdfjs-digital-signature-properties-certificate-untrusted-unknown-issuer = Certifikat: Ukendt udsteder ({ $issuer })
+pdfjs-digital-signature-properties-certificate-untrusted-self-signed = Certifikat: Underskrevet af indehaveren selv ({ $issuer })
+pdfjs-digital-signature-properties-certificate-untrusted-untrusted-issuer = Certifikat: Udsteder, der ikke er tillid til ({ $issuer })
+pdfjs-digital-signature-properties-certificate-expired = Certifikat: Udløbet
+pdfjs-digital-signature-properties-certificate-expired-with-date = Certifikat: Udløbet ({ DATETIME($dateObj, dateStyle: "medium") })
+pdfjs-digital-signature-properties-certificate-revoked = Certifikat: Tilbagekaldt
 
 ## Main menu for adding/removing signatures
 
