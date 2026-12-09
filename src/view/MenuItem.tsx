@@ -32,14 +32,6 @@ export const left = (variableObject: modelMenuItem.Ivariable, methodObject: mode
                 <i class="cls_icon">construction</i> <p>Tool</p>
             </li>
             <li
-                class={() => (variableObject.isMenuItemTask.state ? "active" : "")}
-                onClick={() => {
-                    methodObject.onClickMenuTask();
-                }}
-            >
-                <i class="cls_icon">assignment</i> <p>Task</p>
-            </li>
-            <li
                 class={() => (variableObject.isMenuItemAgent.state ? "active" : "")}
                 onClick={() => {
                     methodObject.onClickMenuAgent();
@@ -71,7 +63,7 @@ export const right = (variableObject: modelMenuItem.Ivariable, methodObject: mod
     return (
         <div
             class={() =>
-                `view_menuItem_right ${variableObject.isMenuItemWorkspace.state || variableObject.isMenuItemTool.state || variableObject.isMenuItemTask.state || variableObject.isMenuItemAgent.state || variableObject.isMenuItemSkill.state || variableObject.isMenuItemUser.state || variableObject.isMenuItemSetting.state ? "" : "none"}`
+                `view_menuItem_right ${variableObject.isMenuItemWorkspace.state || variableObject.isMenuItemTool.state || variableObject.isMenuItemAgent.state || variableObject.isMenuItemSkill.state || variableObject.isMenuItemUser.state || variableObject.isMenuItemSetting.state ? "" : "none"}`
             }
         >
             {() => {
@@ -83,7 +75,7 @@ export const right = (variableObject: modelMenuItem.Ivariable, methodObject: mod
                             {() => {
                                 const resultList: IvirtualNode[] = [];
 
-                                if (!variableObject.isRagGraphOpen.state) {
+                                if (!variableObject.isGraphifyShowOpen.state) {
                                     resultList.push(
                                         <>
                                             <div class="button_wrapper">
@@ -120,18 +112,18 @@ export const right = (variableObject: modelMenuItem.Ivariable, methodObject: mod
                                                     </button>
                                                     <button
                                                         onClick={() => {
-                                                            methodObject.onClickRagStart();
+                                                            methodObject.onClickGraphifyStart();
                                                         }}
                                                         disabled={() => methodObject.checkProcessOngoing("workspace")}
                                                     >
                                                         {() => {
                                                             const resultList: IvirtualNode[] = [];
 
-                                                            if (!variableObject.isRagRunning.state) {
+                                                            if (!variableObject.isGraphifyRunning.state) {
                                                                 resultList.push(
                                                                     <>
                                                                         <i class="cls_icon">storage</i>
-                                                                        <p>RAG - Start</p>
+                                                                        <p>Graphify - Start</p>
                                                                     </>
                                                                 );
                                                             } else {
@@ -143,18 +135,18 @@ export const right = (variableObject: modelMenuItem.Ivariable, methodObject: mod
                                                     </button>
                                                     <button
                                                         onClick={() => {
-                                                            methodObject.onClickRagGraph();
+                                                            methodObject.onClickGraphifyShow();
                                                         }}
                                                         disabled={() => methodObject.checkProcessOngoing("workspace")}
                                                     >
                                                         {() => {
                                                             const resultList: IvirtualNode[] = [];
 
-                                                            if (!variableObject.isRagRunning.state) {
+                                                            if (!variableObject.isGraphifyRunning.state) {
                                                                 resultList.push(
                                                                     <>
                                                                         <i class="cls_icon">analytics</i>
-                                                                        <p>RAG - Graph</p>
+                                                                        <p>Graphify - Show</p>
                                                                     </>
                                                                 );
                                                             } else {
@@ -741,21 +733,21 @@ export const right = (variableObject: modelMenuItem.Ivariable, methodObject: mod
                                             <div class="button_wrapper">
                                                 <button
                                                     onClick={() => {
-                                                        methodObject.onClickRagGraphBack();
+                                                        methodObject.onClickGraphifyShowBack();
                                                     }}
                                                 >
                                                     <p>Back</p>
                                                 </button>
                                             </div>
-                                            <div class="ragGraphify_wrapper">
+                                            <div class="graphify_wrapper">
                                                 {() => {
                                                     const resultList: IvirtualNode[] = [];
 
-                                                    if (variableObject.ragGraphHtml.state !== "ko") {
-                                                        if (!variableObject.isRagGraphHtmlLoading.state) {
+                                                    if (variableObject.graphifyShowHtml.state !== "ko") {
+                                                        if (!variableObject.isGraphifyShowHtmlLoading.state) {
                                                             resultList.push(
                                                                 <iframe
-                                                                    srcdoc={() => variableObject.ragGraphHtml.state}
+                                                                    srcdoc={() => variableObject.graphifyShowHtml.state}
                                                                     sandbox="allow-scripts"
                                                                 ></iframe>
                                                             );
@@ -974,40 +966,6 @@ export const right = (variableObject: modelMenuItem.Ivariable, methodObject: mod
                                                         class="cls_icon"
                                                         onClick={() => {
                                                             methodObject.onClickToolOpen(value.name);
-                                                        }}
-                                                    >
-                                                        launch
-                                                    </i>
-                                                </div>
-                                                <p class="bottom">{value.description}</p>
-                                                <p class="label">Example:</p>
-                                                <p class="bottom">{value.example}</p>
-                                            </li>
-                                        );
-                                    }
-
-                                    return resultList;
-                                }}
-                            </ul>
-                        </div>
-                    );
-                } else if (variableObject.isMenuItemTask.state) {
-                    resultList.push(
-                        <div class="task_wrapper">
-                            <ul>
-                                {() => {
-                                    const resultList: IvirtualNode[] = [];
-
-                                    for (const [key, value] of Object.entries(variableObject.taskList.state)) {
-                                        resultList.push(
-                                            <li key={key} class="chip">
-                                                <div class="top">
-                                                    <img src={`/asset/image/icon_ui/${value.icon}`} />
-                                                    <p>{value.name}</p>
-                                                    <i
-                                                        class="cls_icon"
-                                                        onClick={() => {
-                                                            methodObject.onClickTaskOpen(value.name);
                                                         }}
                                                     >
                                                         launch

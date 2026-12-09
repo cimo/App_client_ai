@@ -74,7 +74,7 @@ export default class LlmLlamaCpp {
 
         //await invoke("test");
 
-        const isModeContext = mode === "rag" || mode === "document";
+        const isModeContext = mode === "graphify";
 
         if (!this.controllerChat.variableObject.isMessageSendAvailable.state && !isModeContext) {
             this.controllerChat.controllerToast.show("warning", ["Wait for the current response to complete."]);
@@ -199,7 +199,7 @@ export default class LlmLlamaCpp {
                                             this.controllerChat.hookObject.elementMessageStreamReason.textContent =
                                                 this.controllerChat.responseReason.trim();
 
-                                            if (input.systemModeRequest !== "tool-call" && input.systemModeRequest !== "task-call") {
+                                            if (input.systemModeRequest !== "tool-call") {
                                                 this.controllerChat.messageLoadingHide(input.messageIndex);
                                             }
 
@@ -211,7 +211,7 @@ export default class LlmLlamaCpp {
                                         if (delta && (!prompt || isModeContext)) {
                                             this.controllerChat.responseNoReason += delta;
 
-                                            if (input.systemModeRequest !== "tool-call" && input.systemModeRequest !== "task-call") {
+                                            if (input.systemModeRequest !== "tool-call") {
                                                 this.controllerChat.hookObject.elementMessageStreamNoReason.classList.remove("none");
                                                 this.controllerChat.hookObject.elementMessageStreamNoReason.textContent =
                                                     this.controllerChat.responseNoReason.trim();
@@ -227,10 +227,7 @@ export default class LlmLlamaCpp {
                                         if (response) {
                                             const responseCompleted = response.output[0].content[0].text;
 
-                                            if (
-                                                helperSrc.jsonCheck(responseCompleted) &&
-                                                (input.systemModeRequest === "tool-call" || input.systemModeRequest === "task-call")
-                                            ) {
+                                            if (helperSrc.jsonCheck(responseCompleted) && input.systemModeRequest === "tool-call") {
                                                 await controllerLlm.mcpResponse(
                                                     this.controllerChat,
                                                     this.apiResponse,
@@ -246,11 +243,7 @@ export default class LlmLlamaCpp {
                                                     assistantReason: this.controllerChat.responseReason.trim()
                                                 };
 
-                                                if (
-                                                    (!prompt || isModeContext) &&
-                                                    input.systemModeRequest !== "tool-call" &&
-                                                    input.systemModeRequest !== "task-call"
-                                                ) {
+                                                if ((!prompt || isModeContext) && input.systemModeRequest !== "tool-call") {
                                                     message = {
                                                         ...message,
                                                         assistantNoReason: this.controllerChat.responseNoReason.trim()

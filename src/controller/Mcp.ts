@@ -41,7 +41,7 @@ export default class Mcp implements Icontroller {
         this.controllerToast.show("error", messageList, 0);
     };
 
-    private apiRagCheck = (actionOperationList: modelHelperSrc.IactionOperation[], index: number): void => {
+    private apiWorkspaceGraphifyCheck = (actionOperationList: modelHelperSrc.IactionOperation[], index: number): void => {
         const pathFile = actionOperationList[index].data as string;
 
         let isIntervalRunning = false;
@@ -54,9 +54,9 @@ export default class Mcp implements Icontroller {
             isIntervalRunning = true;
 
             if (pathFile) {
-                const body: modelMcp.IapiRagCheckBody = { pathFile };
+                const body: modelMcp.IapiWorkspaceGraphifyCheckBody = { pathFile };
 
-                await fetch(`${helperSrc.URL_MCP}/api/rag-check`, {
+                await fetch(`${helperSrc.URL_MCP}/api/workspace-graphify-check`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
@@ -84,13 +84,13 @@ export default class Mcp implements Icontroller {
 
                             for (let a = 0; a < actionOperationList.length; a++) {
                                 if (actionOperationList[a].state === "ongoing") {
-                                    this.variableObject.isRagRunning.state = true;
+                                    this.variableObject.isGraphifyRunning.state = true;
 
                                     break;
                                 }
 
                                 if (a === actionOperationList.length - 1) {
-                                    this.variableObject.isRagRunning.state = false;
+                                    this.variableObject.isGraphifyRunning.state = false;
                                 }
                             }
                         }
@@ -98,7 +98,7 @@ export default class Mcp implements Icontroller {
                         await this.showFileFailedMessage(actionOperationList);
                     })
                     .catch((error: Error) => {
-                        helperSrc.writeLog("Mcp.ts - apiRagCheck() - fetch() - catch()", error.message);
+                        helperSrc.writeLog("Mcp.ts - apiWorkspaceGraphifyCheck() - fetch() - catch()", error.message);
 
                         this.variableObject.isOfflineMcp.state = true;
                     });
@@ -171,7 +171,6 @@ export default class Mcp implements Icontroller {
 
     private onClickChipClose = (): void => {
         this.variableObject.toolSelected.state = {} as modelMcp.Itool;
-        this.variableObject.taskSelected.state = {} as modelMcp.Itask;
         this.variableObject.agentSelected.state = {} as modelMcp.Iagent;
 
         if (session.data.msAutomateTestCookie) {
@@ -245,8 +244,6 @@ export default class Mcp implements Icontroller {
 
                     if (mode === "basic") {
                         mcpSessionId = json.response.data as string;
-
-                        this.variableObject.isLogin.state = true;
                     } else if (mode === "ad") {
                         this.variableObject.adUrl.state = json.response.data as string;
                     }
@@ -256,12 +253,71 @@ export default class Mcp implements Icontroller {
                     session.writeMcpSession(mcpSessionId, resultApi.headers.get("set-cookie") as string, session.data.mcpBearerToken);
 
                     isResult = true;
+
+                    if (mode === "basic") {
+                        isResult = await this.apiRpcInitialize();
+
+                        this.variableObject.isLogin.state = isResult;
+                    }
                 }
 
                 return isResult;
             })
             .catch((error: Error) => {
                 helperSrc.writeLog("Mcp.ts - apiLogin() - fetch() - catch()", error.message);
+
+                this.variableObject.isOfflineMcp.state = true;
+
+                return false;
+            });
+    };
+
+    apiRpcInitialize = async (): Promise<boolean> => {
+        return fetch(`${helperSrc.URL_MCP}/rpc`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json, text/event-stream",
+                Cookie: session.data.mcpCookie,
+                "mcp-session-id": session.data.mcpSessionId
+            },
+            body: JSON.stringify({
+                jsonrpc: "2.0",
+                id: 1,
+                method: "initialize",
+                params: {
+                    protocolVersion: "2025-06-18",
+                    capabilities: {},
+                    clientInfo: {
+                        name: "curl",
+                        version: "1.0"
+                    }
+                }
+            }),
+            danger: {
+                acceptInvalidCerts: true,
+                acceptInvalidHostnames: true
+            }
+        })
+            .then(async (resultApi) => {
+                let isResult = false;
+
+                this.variableObject.isOfflineMcp.state = false;
+
+                const json = (await this.apiResponseJson(resultApi)) as modelHelperSrc.IapiResponse & modelMcp.IapiRpcResponse;
+
+                if (json.response && json.response.state === "ko") {
+                    this.showToastMessage("error", json.response.message);
+                } else if (json.error) {
+                    this.showToastMessage("error", json.error.message);
+                } else {
+                    isResult = true;
+                }
+
+                return isResult;
+            })
+            .catch((error: Error) => {
+                helperSrc.writeLog("Mcp.ts - apiRpcInitialize() - fetch() - catch()", error.message);
 
                 this.variableObject.isOfflineMcp.state = true;
 
@@ -286,6 +342,8 @@ export default class Mcp implements Icontroller {
 
                 const json = await this.apiResponseJson(resultApi);
 
+                let state = json.response.state;
+
                 if (json.response.state === "ko") {
                     this.variableObject.isLogin.state = false;
 
@@ -296,11 +354,17 @@ export default class Mcp implements Icontroller {
                     } else if (json.response.state === "ok") {
                         session.writeMcpSession(json.response.data as string, session.data.mcpCookie, session.data.mcpBearerToken);
 
-                        this.variableObject.isLogin.state = true;
+                        const isRpcInitialize = await this.apiRpcInitialize();
+
+                        this.variableObject.isLogin.state = isRpcInitialize;
+
+                        if (!isRpcInitialize) {
+                            state = "ko";
+                        }
                     }
                 }
 
-                return json.response.state;
+                return state;
             })
             .catch((error: Error) => {
                 helperSrc.writeLog("Mcp.ts - apiAdCheck() - fetch() - catch()", error.message);
@@ -343,12 +407,19 @@ export default class Mcp implements Icontroller {
     };
 
     apiTool = async (): Promise<void> => {
-        return fetch(`${helperSrc.URL_MCP}/api/tool-retrieve`, {
-            method: "GET",
+        return fetch(`${helperSrc.URL_MCP}/rpc`, {
+            method: "POST",
             headers: {
-                "mcp-session-id": session.data.mcpSessionId,
-                Cookie: session.data.mcpCookie
+                "Content-Type": "application/json",
+                Accept: "application/json, text/event-stream",
+                Cookie: session.data.mcpCookie,
+                "mcp-session-id": session.data.mcpSessionId
             },
+            body: JSON.stringify({
+                jsonrpc: "2.0",
+                id: 1,
+                method: "tools/list"
+            }),
             danger: {
                 acceptInvalidCerts: true,
                 acceptInvalidHostnames: true
@@ -357,50 +428,35 @@ export default class Mcp implements Icontroller {
             .then(async (resultApi) => {
                 this.variableObject.isOfflineMcp.state = false;
 
-                const json = await this.apiResponseJson(resultApi);
+                const json = (await this.apiResponseJson(resultApi)) as modelHelperSrc.IapiResponse & modelMcp.IapiRpcResponse;
 
-                if (json.response.state === "ko") {
+                const toolList: modelMcp.Itool[] = [];
+
+                if (json.response && json.response.state === "ko") {
                     this.showToastMessage("error", json.response.message);
+                } else if (json.error) {
+                    this.showToastMessage("error", json.error.message);
+                } else if (json.result && json.result.tools) {
+                    for (let a = 0; a < json.result.tools.length; a++) {
+                        const tool = json.result.tools[a];
 
-                    this.variableObject.toolList.state = [];
-                } else {
-                    this.variableObject.toolList.state = json.response.data as modelMcp.Itool[];
+                        if (tool._meta.icon !== "") {
+                            toolList.push({
+                                name: tool.name,
+                                argumentObject: tool._meta.argumentObject,
+                                icon: tool._meta.icon,
+                                description: tool.description,
+                                example: tool._meta.example,
+                                inputInstruction: tool._meta.inputInstruction
+                            });
+                        }
+                    }
                 }
+
+                this.variableObject.toolList.state = toolList;
             })
             .catch((error: Error) => {
                 helperSrc.writeLog("Mcp.ts - apiTool() - fetch() - catch()", error.message);
-
-                this.variableObject.isOfflineMcp.state = true;
-            });
-    };
-
-    apiTask = async (): Promise<void> => {
-        return fetch(`${helperSrc.URL_MCP}/api/task-retrieve`, {
-            method: "GET",
-            headers: {
-                "mcp-session-id": session.data.mcpSessionId,
-                Cookie: session.data.mcpCookie
-            },
-            danger: {
-                acceptInvalidCerts: true,
-                acceptInvalidHostnames: true
-            }
-        })
-            .then(async (resultApi) => {
-                this.variableObject.isOfflineMcp.state = false;
-
-                const json = await this.apiResponseJson(resultApi);
-
-                if (json.response.state === "ko") {
-                    this.showToastMessage("error", json.response.message);
-
-                    this.variableObject.taskList.state = [];
-                } else {
-                    this.variableObject.taskList.state = json.response.data as modelMcp.Itask[];
-                }
-            })
-            .catch((error: Error) => {
-                helperSrc.writeLog("Mcp.ts - apiTask() - fetch() - catch()", error.message);
 
                 this.variableObject.isOfflineMcp.state = true;
             });
@@ -812,12 +868,12 @@ export default class Mcp implements Icontroller {
             });
     };
 
-    apiRagStart = (): void => {
-        this.variableObject.isRagRunning.state = true;
+    apiWorkspaceGraphifyStart = (): void => {
+        this.variableObject.isGraphifyRunning.state = true;
 
         const actionOperationList: modelHelperSrc.IactionOperation[] = [];
 
-        fetch(`${helperSrc.URL_MCP}/api/rag-start`, {
+        fetch(`${helperSrc.URL_MCP}/api/workspace-graphify-start`, {
             method: "POST",
             headers: {
                 "mcp-session-id": session.data.mcpSessionId,
@@ -837,28 +893,28 @@ export default class Mcp implements Icontroller {
                 if (json.response.state === "ko") {
                     this.showToastMessage("error", json.response.message);
 
-                    this.variableObject.isRagRunning.state = false;
+                    this.variableObject.isGraphifyRunning.state = false;
                 } else {
                     const pathFileList = json.response.data as string[];
 
                     for (let a = 0; a < pathFileList.length; a++) {
                         actionOperationList.push({ state: "ongoing", message: "", data: pathFileList[a] });
 
-                        this.apiRagCheck(actionOperationList, a);
+                        this.apiWorkspaceGraphifyCheck(actionOperationList, a);
                     }
                 }
             })
             .catch((error: Error) => {
-                helperSrc.writeLog("Mcp.ts - apiRagStart() - fetch() - catch()", error.message);
+                helperSrc.writeLog("Mcp.ts - apiWorkspaceGraphifyStart() - fetch() - catch()", error.message);
 
                 this.variableObject.isOfflineMcp.state = true;
 
-                this.variableObject.isRagRunning.state = false;
+                this.variableObject.isGraphifyRunning.state = false;
             });
     };
 
-    apiRagGraph = async (): Promise<string> => {
-        return fetch(`${helperSrc.URL_MCP}/api/rag-graph`, {
+    apiWorkspaceGraphifyShow = async (): Promise<string> => {
+        return fetch(`${helperSrc.URL_MCP}/api/workspace-graphify-show`, {
             method: "GET",
             headers: {
                 "mcp-session-id": session.data.mcpSessionId,
@@ -885,7 +941,7 @@ export default class Mcp implements Icontroller {
                 return result;
             })
             .catch((error: Error) => {
-                helperSrc.writeLog("Mcp.ts - apiRagGraph() - fetch() - catch()", error.message);
+                helperSrc.writeLog("Mcp.ts - apiWorkspaceGraphifyShow() - fetch() - catch()", error.message);
 
                 this.variableObject.isOfflineMcp.state = true;
 
@@ -1467,8 +1523,6 @@ export default class Mcp implements Icontroller {
                 isSettingUpdate: false,
                 toolList: [],
                 toolSelected: {} as modelMcp.Itool,
-                taskList: [],
-                taskSelected: {} as modelMcp.Itask,
                 agentList: [],
                 agentSelected: {} as modelMcp.Iagent,
                 workspaceItemList: [],
@@ -1477,7 +1531,7 @@ export default class Mcp implements Icontroller {
                 setting: {} as modelMcp.Isetting,
                 playwrightVideoSrc: "",
                 playwrightVideoName: "",
-                isRagRunning: variableLink<boolean>("MenuItem"),
+                isGraphifyRunning: variableLink<boolean>("MenuItem"),
                 agentData: variableLink<modelMcp.Iagent>("MenuItem"),
                 settingLlmServiceId: variableLink<number>("MenuItem"),
                 settingLlmUsageId: variableLink<number>("MenuItem"),

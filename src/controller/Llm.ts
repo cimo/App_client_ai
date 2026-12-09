@@ -3,6 +3,7 @@ import { fetch } from "@tauri-apps/plugin-http";
 // Source
 import * as session from "../Session";
 import * as helperSrc from "../HelperSrc";
+import * as modelHelperSrc from "../model/HelperSrc";
 import * as modelChat from "../model/Chat";
 import * as modelMcp from "../model/Mcp";
 import * as modelLlm from "../model/Llm";
@@ -74,43 +75,8 @@ const toolResponse = async (
                 };
 
                 controllerChat.variableObject.messageList.state = messageListState;
-            } else if (messageObject.name === "document_parser") {
-                const result = messageObject.result as modelMcp.IdocumentParser;
-
-                if (result.documentList.length === 0) {
-                    const messageListState = controllerChat.variableObject.messageList.state.slice();
-
-                    messageListState[messageIndex] = {
-                        ...messageListState[messageIndex],
-                        assistantNoReason: result.message
-                    };
-
-                    controllerChat.variableObject.messageList.state = messageListState;
-                } else {
-                    const messageListState = controllerChat.variableObject.messageList.state.slice();
-
-                    messageListState[messageIndex] = {
-                        ...messageListState[messageIndex],
-                        documentParserList: result.documentList,
-                        documentParserTabIndex: 0
-                    };
-
-                    controllerChat.variableObject.messageList.state = messageListState;
-
-                    controllerChat.variableObject.systemMode.state = "chat";
-
-                    const contentList: string[] = [];
-
-                    for (let a = 0; a < result.documentList.length; a++) {
-                        contentList.push(`[${result.documentList[a].fileName}]\n${result.documentList[a].markdown}`);
-                    }
-
-                    apiResponse("document", `DOCUMENT:\n${contentList.join("\n\n")}\n\nText:\n${userPrompt}`);
-
-                    controllerChat.variableObject.systemMode.state = "tool-call";
-                }
-            } else if (messageObject.name === "rag_search") {
-                const result = messageObject.result as modelMcp.IragSearch;
+            } else if (messageObject.name === "graphify_search") {
+                const result = messageObject.result as modelMcp.IgraphifySearch;
                 const citationList = result.citationList ? result.citationList : [];
                 const nodeList = result.nodeList ? result.nodeList : [];
                 const graphList = result.graphList ? result.graphList : [];
@@ -129,8 +95,8 @@ const toolResponse = async (
 
                     messageListState[messageIndex] = {
                         ...messageListState[messageIndex],
-                        ragCitationList: citationList,
-                        ragCitationTabIndex: 0
+                        graphifyCitationList: citationList,
+                        graphifyCitationTabIndex: 0
                     };
 
                     controllerChat.variableObject.messageList.state = messageListState;
@@ -182,7 +148,7 @@ const toolResponse = async (
                     }
 
                     apiResponse(
-                        "rag",
+                        "graphify",
                         `CITATION:\n${citationContextJoin}\n\nNODE:\n${nodeContextJoin}\n\nGRAPH:\n${graphContextJoin}\n\nText:\n${userPrompt}`
                     );
 
@@ -197,6 +163,35 @@ const toolResponse = async (
                     ...messageListState[messageIndex],
                     securityScanner: result
                 };
+
+                controllerChat.variableObject.messageList.state = messageListState;
+            } else if (messageObject.name === "antivirus_scanner") {
+                const result = messageObject.result as string;
+
+                const messageListState = controllerChat.variableObject.messageList.state.slice();
+
+                messageListState[messageIndex] = {
+                    ...messageListState[messageIndex],
+                    antivirusScanner: result
+                };
+
+                controllerChat.variableObject.messageList.state = messageListState;
+            } else if (messageObject.name === "browser_chrome") {
+                const result = messageObject.result as modelMcp.IbrowserChrome;
+
+                const messageListState = controllerChat.variableObject.messageList.state.slice();
+
+                if (result.message) {
+                    messageListState[messageIndex] = {
+                        ...messageListState[messageIndex],
+                        assistantNoReason: result.message
+                    };
+                } else {
+                    messageListState[messageIndex] = {
+                        ...messageListState[messageIndex],
+                        browserChromeImage: result.image
+                    };
+                }
 
                 controllerChat.variableObject.messageList.state = messageListState;
             } else if (messageObject.name === "playwright") {
@@ -259,7 +254,7 @@ export const updateModel = (controllerChat: Chat, modelList: string[], isShowDro
 export const inputPrompt = async (controllerChat: Chat, prompt?: string, mode?: string): Promise<modelLlm.IdataInput> => {
     controllerChat.variableObject.isMessageSendAvailable.state = false;
 
-    const isModeContext = mode === "rag" || mode === "document";
+    const isModeContext = mode === "graphify";
 
     let time = helperSrc.localeFormat(new Date()) as string;
     let resultUserPrompt = controllerChat.hookObject.elementInputMessageSend.value;
@@ -279,23 +274,22 @@ export const inputPrompt = async (controllerChat: Chat, prompt?: string, mode?: 
                 assistantReason: controllerChat.responseReason,
                 assistantNoReason: controllerChat.responseNoReason,
                 mcpToolBody: controllerChat.responseMcpTool,
-                ragCitationList: undefined,
-                ragCitationTabIndex: 0,
+                graphifyCitationList: undefined,
+                graphifyCitationTabIndex: 0,
                 securityScanner: "",
-                documentParserList: [],
-                documentParserTabIndex: 0,
+                antivirusScanner: "",
+                browserChromeImage: "",
                 playwright: {} as modelChat.Iplaywright,
                 llmAuthenticationUrl: ""
             }
         ];
     }
 
-    let resultSystemPrompt = [
-        "You are a multilingual assistant that needs to reply with the user prompt language.",
-        "You MUST NOT use tools and tasks."
-    ].join("\n");
+    let resultSystemPrompt = ["You are a multilingual assistant that needs to reply with the user prompt language.", "You MUST NOT use tools."].join(
+        "\n"
+    );
 
-    if (mode === "rag") {
+    if (mode === "graphify") {
         resultSystemPrompt = [
             "You are a multilingual rag assistant that needs to reply with the user prompt language.",
             "You MUST answer ONLY what the user asked and you MUST NOT add information that the user did not ask for.",
@@ -310,20 +304,6 @@ export const inputPrompt = async (controllerChat: Chat, prompt?: string, mode?: 
             "When the question can refer to more than one value of CITATION (for example an amount and the tax on that amount), choose the value whose label in CITATION corresponds best to the words of the question; if it is still ambiguous, write every possible value together with its label as written in CITATION.",
             "When the question asks for a calculation or a comparison (for example a sum, a difference, an average, a percentage, or which one is older, bigger or first), write it in ONE single section: first every value taken from CITATION with the file it comes from, then the operation or the comparison written with those values, then the result; the result is the only number that is not copied from CITATION, and you MUST compute it step by step and check it before writing it."
         ].join("\n");
-    } else if (mode === "document") {
-        resultSystemPrompt = [
-            "You are a multilingual document assistant that needs to reply with the user prompt language.",
-            "You MUST answer ONLY what the user asked and you MUST NOT add information that the user did not ask for.",
-            "If the answer is NOT present in the provided content you MUST reply that the information is not available.",
-            "You MUST NOT invent new actions.",
-            "You MUST NOT explain nothing.",
-            "You MUST answer EXCLUSIVELY using the content of the provided DOCUMENT without inventing or adding information from your side.",
-            "DOCUMENT is the content of the files requested by the user, written in markdown, where the name of each file is written between square brackets on the line before its content.",
-            "The content of a file is ONLY what follows its name and you MUST NOT mix the content of a file with the content of another one.",
-            "Numbers and amounts MUST be copied character by character from DOCUMENT, with the same digits, thousands and decimal separators and currency symbols, even when the language of the answer normally writes numbers in another format: for example if DOCUMENT has 12,345 you MUST write 12,345 and NEVER 12.345 or 12 345.",
-            "When the request can refer to more than one value of DOCUMENT (for example an amount and the tax on that amount), choose the value whose label in DOCUMENT corresponds best to the words of the request; if it is still ambiguous, write every possible value together with its label as written in DOCUMENT.",
-            "When the request asks for a calculation (for example a sum, a difference, an average or a percentage), first write every value taken from DOCUMENT with the file it comes from, then the operation written with those values, then the result: the result is the only number that is not copied from DOCUMENT, and you MUST compute it step by step and check it before writing it."
-        ].join("\n");
     }
 
     if (controllerChat.variableObject.systemMode.state === "tool-call") {
@@ -335,17 +315,6 @@ export const inputPrompt = async (controllerChat: Chat, prompt?: string, mode?: 
             `${controllerChat.variableObject.toolSelected.state.inputInstruction}`,
             "You MUST return ONLY raw json WITHOUT wrap it in ```json and you need change ONLY the 'argumentObject' value without touch the 'name' default value.",
             `For ${controllerChat.variableObject.toolSelected.state.name} return ALWAYS the json with this format: { "name": "${controllerChat.variableObject.toolSelected.state.name}", "argumentObject": ${JSON.stringify(controllerChat.variableObject.toolSelected.state.argumentObject)} }`,
-            "You MUST keep the parameter names of 'argumentObject' EXACTLY as they are written, without renaming them and without changing their case."
-        ].join("\n");
-    } else if (controllerChat.variableObject.systemMode.state === "task-call") {
-        resultSystemPrompt = [
-            "You are a multilingual assistant task executer and you need to transform the user request in a ordered list of actions.",
-            "You MUST NOT invent new actions.",
-            "You MUST NOT explain nothing.",
-            `You MUST use ONLY the following tool: ${controllerChat.variableObject.taskSelected.state.name}`,
-            `${controllerChat.variableObject.taskSelected.state.inputInstruction}`,
-            "You MUST return ONLY raw json WITHOUT wrap it in ```json and you need change ONLY the 'argumentObject' value without touch the 'name' default value.",
-            `For ${controllerChat.variableObject.taskSelected.state.name} return ALWAYS the json with this format: { "list": [ { "name": "${controllerChat.variableObject.taskSelected.state.name}", "argumentObject": ${JSON.stringify(controllerChat.variableObject.taskSelected.state.argumentObject)} } ] }`,
             "You MUST keep the parameter names of 'argumentObject' EXACTLY as they are written, without renaming them and without changing their case."
         ].join("\n");
     } else if (controllerChat.variableObject.systemMode.state === "agent-skill") {
@@ -405,13 +374,14 @@ export const mcpResponse = async (
     userPrompt: string,
     messageIndex: number
 ): Promise<void> => {
-    const responseCompletedObject = JSON.parse(responseCompleted) as modelMcp.IapiLlmToolResponse | modelMcp.IapiLlmTaskResponse;
+    const responseCompletedObject = JSON.parse(responseCompleted) as modelMcp.IapiLlmToolResponse;
 
     if ("name" in responseCompletedObject) {
-        await fetch(`${helperSrc.URL_MCP}/api/tool-call`, {
+        await fetch(`${helperSrc.URL_MCP}/rpc`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
+                Accept: "application/json, text/event-stream",
                 Cookie: session.data.mcpCookie,
                 "mcp-session-id": session.data.mcpSessionId
             },
@@ -436,19 +406,22 @@ export const mcpResponse = async (
             }
         })
             .then(async (resultToolCall) => {
-                const json = await controllerChat.controllerMcp.apiResponseJson(resultToolCall);
+                const json = (await controllerChat.controllerMcp.apiResponseJson(resultToolCall)) as modelHelperSrc.IapiResponse &
+                    modelMcp.IapiRpcResponse;
 
-                if (json.response.state === "ko") {
+                if (json.response && json.response.state === "ko") {
                     controllerChat.messageLoadingHide(messageIndex);
 
                     controllerChat.controllerMcp.showToastMessage("error", json.response.message);
-                } else {
-                    const jsonResponseData = json.response.data as modelMcp.IapiToolCallResponse;
+                } else if (json.error) {
+                    controllerChat.messageLoadingHide(messageIndex);
 
+                    controllerChat.controllerMcp.showToastMessage("error", json.error.message);
+                } else {
                     let message = "";
 
-                    if (jsonResponseData.result && jsonResponseData.result.content && jsonResponseData.result.content[0]) {
-                        message = jsonResponseData.result.content[0].text;
+                    if (json.result && json.result.content && json.result.content[0]) {
+                        message = json.result.content[0].text;
                     }
 
                     await toolResponse(
@@ -459,34 +432,6 @@ export const mcpResponse = async (
                         userPrompt,
                         messageIndex
                     );
-                }
-            })
-            .catch(async (error: Error) => {
-                await toolResponse(controllerChat, apiResponse, error.message, "", userPrompt, messageIndex);
-            });
-    } else if ("list" in responseCompletedObject) {
-        await fetch(`${helperSrc.URL_MCP}/api/task-call`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "mcp-session-id": session.data.mcpSessionId,
-                Cookie: session.data.mcpCookie
-            },
-            body: JSON.stringify(responseCompletedObject),
-            danger: {
-                acceptInvalidCerts: true,
-                acceptInvalidHostnames: true
-            }
-        })
-            .then(async (resultTaskCall) => {
-                const json = await controllerChat.controllerMcp.apiResponseJson(resultTaskCall);
-
-                if (json.response.state === "ko") {
-                    controllerChat.messageLoadingHide(messageIndex);
-
-                    controllerChat.controllerMcp.showToastMessage("error", json.response.message);
-                } else {
-                    await toolResponse(controllerChat, apiResponse, json.response.data as string, "", userPrompt, messageIndex);
                 }
             })
             .catch(async (error: Error) => {

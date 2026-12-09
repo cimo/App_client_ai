@@ -21,11 +21,11 @@ export interface IdataMessage {
     assistantReason: string;
     assistantNoReason: string;
     mcpToolBody?: modelMcp.ItoolBody;
-    ragCitationList: modelMcp.IragCitation[] | undefined;
-    ragCitationTabIndex: number;
+    graphifyCitationList: modelMcp.IgraphifyCitation[] | undefined;
+    graphifyCitationTabIndex: number;
     securityScanner: string;
-    documentParserList: modelMcp.Idocument[];
-    documentParserTabIndex: number;
+    antivirusScanner: string;
+    browserChromeImage: string;
     playwright: Iplaywright;
     llmAuthenticationUrl: string;
 }
@@ -57,7 +57,6 @@ export interface Ivariable {
     isLogin: IvariableBind<boolean>;
     toolSelected: IvariableBind<modelMcp.Itool>;
     toolList: IvariableBind<modelMcp.Itool[]>;
-    taskSelected: IvariableBind<modelMcp.Itask>;
     agentSelected: IvariableBind<modelMcp.Iagent>;
     playwrightVideoSrc: IvariableBind<string>;
     playwrightVideoName: IvariableBind<string>;
@@ -71,7 +70,6 @@ export interface Imethod {
     onClickButtonMessageSend: () => void;
     onClickCitationLink: (event: Event, fileName: string, chunk: string) => void;
     onClickCitationTab: (messageIndex: number, tabIndex: number) => void;
-    onClickDocumentParserTab: (messageIndex: number, tabIndex: number) => void;
     onClickPlaywrightVideoShow: (fileName: string) => void;
     onClickButtonLlmLogin: () => void;
     onClickLlmLoginCopyUrl: (url: string) => void;

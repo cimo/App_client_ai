@@ -58,7 +58,7 @@ export default class LlmOpenAi {
     ): Promise<void> => {
         const responseCompleted = noReason;
 
-        if (helperSrc.jsonCheck(responseCompleted) && (input.systemModeRequest === "tool-call" || input.systemModeRequest === "task-call")) {
+        if (helperSrc.jsonCheck(responseCompleted) && input.systemModeRequest === "tool-call") {
             await controllerLlm.mcpResponse(this.controllerChat, apiResponse, responseCompleted, input.userPrompt, input.messageIndex);
         } else {
             const messageListState = this.controllerChat.variableObject.messageList.state.slice();
@@ -68,7 +68,7 @@ export default class LlmOpenAi {
                 assistantReason: this.controllerChat.responseReason.trim()
             };
 
-            if ((!prompt || isModeContext) && input.systemModeRequest !== "tool-call" && input.systemModeRequest !== "task-call") {
+            if ((!prompt || isModeContext) && input.systemModeRequest !== "tool-call") {
                 message = {
                     ...message,
                     assistantNoReason: this.controllerChat.responseNoReason.trim()
@@ -95,11 +95,11 @@ export default class LlmOpenAi {
                 assistantReason: this.controllerChat.responseReason,
                 assistantNoReason: this.controllerChat.responseNoReason,
                 mcpToolBody: this.controllerChat.responseMcpTool,
-                ragCitationList: undefined,
-                ragCitationTabIndex: 0,
+                graphifyCitationList: undefined,
+                graphifyCitationTabIndex: 0,
                 securityScanner: "",
-                documentParserList: [],
-                documentParserTabIndex: 0,
+                antivirusScanner: "",
+                browserChromeImage: "",
                 playwright: {} as modelChat.Iplaywright,
                 llmAuthenticationUrl: ""
             }
@@ -212,7 +212,7 @@ export default class LlmOpenAi {
 
         //await invoke("test");
 
-        const isModeContext = mode === "rag" || mode === "document";
+        const isModeContext = mode === "graphify";
 
         if (!this.controllerChat.variableObject.isMessageSendAvailable.state && !isModeContext) {
             this.controllerChat.controllerToast.show("warning", ["Wait for the current response to complete."]);
@@ -339,7 +339,7 @@ export default class LlmOpenAi {
                                                     this.controllerChat.hookObject.elementMessageStreamReason.textContent =
                                                         this.controllerChat.responseReason.trim();
 
-                                                    if (input.systemModeRequest !== "tool-call" && input.systemModeRequest !== "task-call") {
+                                                    if (input.systemModeRequest !== "tool-call") {
                                                         this.controllerChat.messageLoadingHide(input.messageIndex);
                                                     }
 
@@ -351,7 +351,7 @@ export default class LlmOpenAi {
                                                 if (delta && (!prompt || isModeContext)) {
                                                     this.controllerChat.responseNoReason += delta;
 
-                                                    if (input.systemModeRequest !== "tool-call" && input.systemModeRequest !== "task-call") {
+                                                    if (input.systemModeRequest !== "tool-call") {
                                                         this.controllerChat.hookObject.elementMessageStreamNoReason.classList.remove("none");
                                                         this.controllerChat.hookObject.elementMessageStreamNoReason.textContent =
                                                             this.controllerChat.responseNoReason.trim();
@@ -448,7 +448,7 @@ export default class LlmOpenAi {
     };
 
     apiCliResponse = async (mode?: string, prompt?: string): Promise<void> => {
-        const isModeContext = mode === "rag" || mode === "document";
+        const isModeContext = mode === "graphify";
 
         if (!this.controllerChat.variableObject.isMessageSendAvailable.state && !isModeContext) {
             this.controllerChat.controllerToast.show("warning", ["Wait for the current response to complete."]);

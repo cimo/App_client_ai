@@ -79,10 +79,6 @@
                     margin: 15px 0 0 0;
                     border-radius: 8px;
 
-                    &.markdown_wrapper {
-                        width: 100%;
-                    }
-
                     summary {
                         display: flex;
                         flex-direction: row;
@@ -230,6 +226,14 @@
                         word-break: unset !important;
                         white-space: pre !important;
                         font-family: monospace !important;
+                    }
+                }
+
+                .browser_wrapper {
+                    width: 100%;
+
+                    img {
+                        width: 100%;
                     }
                 }
 

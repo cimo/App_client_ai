@@ -39,7 +39,6 @@ export default class Index implements Icontroller {
         await this.controllerMcp.apiSettingQuery(true);
 
         await this.controllerMcp.apiTool();
-        await this.controllerMcp.apiTask();
     };
 
     private aiApi = async (): Promise<void> => {

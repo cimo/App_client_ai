@@ -47,7 +47,7 @@ export interface IapiWorkspaceInfoUpdateBody {
     note: string;
 }
 
-export interface IapiRagCheckBody {
+export interface IapiWorkspaceGraphifyCheckBody {
     pathFile: string;
 }
 
@@ -92,18 +92,30 @@ export interface IapiLlmToolResponse {
     argumentObject: Record<string, string>;
 }
 
-export interface IapiLlmTaskResponse {
-    list: IapiLlmToolResponse[];
+export interface IrpcTool {
+    name: string;
+    description: string;
+    _meta: {
+        icon: string;
+        example: string;
+        inputInstruction: string;
+        argumentObject: Record<string, unknown>;
+    };
 }
 
-export interface IapiToolCallResponse {
-    result: {
-        content: [
+export interface IapiRpcResponse {
+    result?: {
+        content?: [
             {
                 type: string;
                 text: string;
             }
         ];
+        tools?: IrpcTool[];
+    };
+    error?: {
+        code: number;
+        message: string;
     };
 }
 
@@ -116,13 +128,9 @@ export interface Itool {
     inputInstruction: string;
 }
 
-export interface Itask {
-    name: string;
-    argumentObject: Record<string, unknown>;
-    icon: string;
-    description: string;
-    example: string;
-    inputInstruction: string;
+export interface IbrowserChrome {
+    image: string;
+    message: string;
 }
 
 export interface Iagent {
@@ -153,38 +161,28 @@ export interface ItoolResult {
     result: unknown;
 }
 
-export interface IragCitation {
+export interface IgraphifyCitation {
     fileName: string;
     chunk: string;
     distance: number;
 }
 
-export interface IragNode {
+export interface IgraphifyNode {
     name: string;
     type: string;
     description: string;
 }
 
-export interface IragRelation {
+export interface IgraphifyRelation {
     source: string;
     target: string;
     description: string;
 }
 
-export interface IragSearch {
-    citationList: IragCitation[];
-    nodeList: IragNode[];
-    graphList: IragRelation[];
-    message: string;
-}
-
-export interface Idocument {
-    fileName: string;
-    markdown: string;
-}
-
-export interface IdocumentParser {
-    documentList: Idocument[];
+export interface IgraphifySearch {
+    citationList: IgraphifyCitation[];
+    nodeList: IgraphifyNode[];
+    graphList: IgraphifyRelation[];
     message: string;
 }
 
@@ -239,8 +237,6 @@ export interface Ivariable {
     isSettingUpdate: IvariableBind<boolean>;
     toolList: IvariableBind<Itool[]>;
     toolSelected: IvariableBind<Itool>;
-    taskList: IvariableBind<Itask[]>;
-    taskSelected: IvariableBind<Itask>;
     agentList: IvariableBind<Iagent[]>;
     agentSelected: IvariableBind<Iagent>;
     workspaceItemList: IvariableBind<IitemDetail[]>;
@@ -249,7 +245,7 @@ export interface Ivariable {
     setting: IvariableBind<Isetting>;
     playwrightVideoSrc: IvariableBind<string>;
     playwrightVideoName: IvariableBind<string>;
-    isRagRunning: IvariableBind<boolean>;
+    isGraphifyRunning: IvariableBind<boolean>;
     agentData: IvariableBind<Iagent>;
     settingLlmServiceId: IvariableBind<number>;
     settingLlmUsageId: IvariableBind<number>;

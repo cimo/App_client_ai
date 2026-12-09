@@ -78,7 +78,7 @@ export default class MenuItem implements Icontroller {
             isResult =
                 this.variableObject.isUploadRunning.state ||
                 this.variableObject.isDeleteRunning.state ||
-                this.variableObject.isRagRunning.state ||
+                this.variableObject.isGraphifyRunning.state ||
                 this.variableObject.isWorkspaceFolderMoveRunning.state ||
                 this.variableObject.isWorkspaceFolderCreateRunning.state;
         } else if (mode === "skill") {
@@ -441,7 +441,6 @@ export default class MenuItem implements Icontroller {
 
         this.variableObject.isMenuItemWorkspace.state = true;
         this.variableObject.isMenuItemTool.state = false;
-        this.variableObject.isMenuItemTask.state = false;
         this.variableObject.isMenuItemAgent.state = false;
         this.variableObject.isMenuItemSkill.state = false;
         this.variableObject.isMenuItemUser.state = false;
@@ -588,20 +587,20 @@ export default class MenuItem implements Icontroller {
         this.variableObject.workspaceInfoTab.state = tab;
     };
 
-    private onClickRagStart = (): void => {
-        this.controllerMcp.apiRagStart();
+    private onClickGraphifyStart = (): void => {
+        this.controllerMcp.apiWorkspaceGraphifyStart();
     };
 
-    private onClickRagGraph = async (): Promise<void> => {
-        this.variableObject.isRagGraphOpen.state = true;
+    private onClickGraphifyShow = async (): Promise<void> => {
+        this.variableObject.isGraphifyShowOpen.state = true;
 
-        this.variableObject.isRagGraphHtmlLoading.state = true;
-        this.variableObject.ragGraphHtml.state = await this.controllerMcp.apiRagGraph();
-        this.variableObject.isRagGraphHtmlLoading.state = false;
+        this.variableObject.isGraphifyShowHtmlLoading.state = true;
+        this.variableObject.graphifyShowHtml.state = await this.controllerMcp.apiWorkspaceGraphifyShow();
+        this.variableObject.isGraphifyShowHtmlLoading.state = false;
     };
 
-    private onClickRagGraphBack = (): void => {
-        this.variableObject.isRagGraphOpen.state = false;
+    private onClickGraphifyShowBack = (): void => {
+        this.variableObject.isGraphifyShowOpen.state = false;
     };
 
     private onClickMenuSkill = async (): Promise<void> => {
@@ -621,7 +620,6 @@ export default class MenuItem implements Icontroller {
 
         this.variableObject.isMenuItemWorkspace.state = false;
         this.variableObject.isMenuItemTool.state = false;
-        this.variableObject.isMenuItemTask.state = false;
         this.variableObject.isMenuItemAgent.state = false;
         this.variableObject.isMenuItemSkill.state = true;
         this.variableObject.isMenuItemUser.state = false;
@@ -681,7 +679,6 @@ export default class MenuItem implements Icontroller {
 
         this.variableObject.isMenuItemWorkspace.state = false;
         this.variableObject.isMenuItemTool.state = !this.variableObject.isMenuItemTool.state;
-        this.variableObject.isMenuItemTask.state = false;
         this.variableObject.isMenuItemAgent.state = false;
         this.variableObject.isMenuItemSkill.state = false;
         this.variableObject.isMenuItemUser.state = false;
@@ -693,7 +690,6 @@ export default class MenuItem implements Icontroller {
 
     private onClickToolOpen = (name: string): void => {
         this.variableObject.toolSelected.state = {} as modelMcp.Itool;
-        this.variableObject.taskSelected.state = {} as modelMcp.Itask;
         this.variableObject.agentSelected.state = {} as modelMcp.Iagent;
 
         for (let a = 0; a < this.variableObject.toolList.state.length; a++) {
@@ -709,43 +705,6 @@ export default class MenuItem implements Icontroller {
         }
 
         this.variableObject.systemMode.state = "tool-call";
-    };
-
-    private onClickMenuTask = (): void => {
-        if (this.isMenuItemLoading) {
-            return;
-        }
-
-        this.variableObject.isMenuItemWorkspace.state = false;
-        this.variableObject.isMenuItemTool.state = false;
-        this.variableObject.isMenuItemTask.state = !this.variableObject.isMenuItemTask.state;
-        this.variableObject.isMenuItemAgent.state = false;
-        this.variableObject.isMenuItemSkill.state = false;
-        this.variableObject.isMenuItemUser.state = false;
-        this.variableObject.isMenuItemSetting.state = false;
-
-        this.variableObject.agentData.state = {} as modelMcp.Iagent;
-        this.variableObject.isAgentSkillSelect.state = false;
-    };
-
-    private onClickTaskOpen = (name: string): void => {
-        this.variableObject.toolSelected.state = {} as modelMcp.Itool;
-        this.variableObject.taskSelected.state = {} as modelMcp.Itask;
-        this.variableObject.agentSelected.state = {} as modelMcp.Iagent;
-
-        for (let a = 0; a < this.variableObject.taskList.state.length; a++) {
-            const task = this.variableObject.taskList.state[a];
-
-            if (task.name === name) {
-                this.variableObject.taskSelected.state = task;
-
-                this.variableObject.isMenuItemTask.state = false;
-
-                break;
-            }
-        }
-
-        this.variableObject.systemMode.state = "task-call";
     };
 
     private onClickMenuAgent = async (): Promise<void> => {
@@ -765,7 +724,6 @@ export default class MenuItem implements Icontroller {
 
         this.variableObject.isMenuItemWorkspace.state = false;
         this.variableObject.isMenuItemTool.state = false;
-        this.variableObject.isMenuItemTask.state = false;
         this.variableObject.isMenuItemAgent.state = true;
         this.variableObject.isMenuItemSkill.state = false;
         this.variableObject.isMenuItemUser.state = false;
@@ -839,7 +797,6 @@ export default class MenuItem implements Icontroller {
 
     private onClickAgentOpen = (id: number): void => {
         this.variableObject.toolSelected.state = {} as modelMcp.Itool;
-        this.variableObject.taskSelected.state = {} as modelMcp.Itask;
         this.variableObject.agentSelected.state = {} as modelMcp.Iagent;
 
         for (let a = 0; a < this.variableObject.agentList.state.length; a++) {
@@ -882,7 +839,6 @@ export default class MenuItem implements Icontroller {
 
         this.variableObject.isMenuItemWorkspace.state = false;
         this.variableObject.isMenuItemTool.state = false;
-        this.variableObject.isMenuItemTask.state = false;
         this.variableObject.isMenuItemAgent.state = false;
         this.variableObject.isMenuItemSkill.state = false;
         this.variableObject.isMenuItemUser.state = true;
@@ -978,7 +934,6 @@ export default class MenuItem implements Icontroller {
 
         this.variableObject.isMenuItemWorkspace.state = false;
         this.variableObject.isMenuItemTool.state = false;
-        this.variableObject.isMenuItemTask.state = false;
         this.variableObject.isMenuItemAgent.state = false;
         this.variableObject.isMenuItemSkill.state = false;
         this.variableObject.isMenuItemUser.state = false;
@@ -1048,7 +1003,6 @@ export default class MenuItem implements Icontroller {
     private menuReset = (): void => {
         this.variableObject.isMenuItemWorkspace.state = false;
         this.variableObject.isMenuItemTool.state = false;
-        this.variableObject.isMenuItemTask.state = false;
         this.variableObject.isMenuItemAgent.state = false;
         this.variableObject.isMenuItemSkill.state = false;
         this.variableObject.isMenuItemUser.state = false;
@@ -1081,7 +1035,6 @@ export default class MenuItem implements Icontroller {
                 isOfflineMcp: variableLink<boolean>("Mcp"),
                 isMenuItemWorkspace: false,
                 isMenuItemTool: false,
-                isMenuItemTask: false,
                 isMenuItemAgent: false,
                 isMenuItemSkill: false,
                 isMenuItemUser: false,
@@ -1100,16 +1053,14 @@ export default class MenuItem implements Icontroller {
                 isWorkspaceFolderMoveSelecting: false,
                 isWorkspaceFolderMoveRunning: false,
                 isWorkspaceInfoSave: false,
-                isRagRunning: false,
-                isRagGraphOpen: false,
-                isRagGraphHtmlLoading: false,
-                ragGraphHtml: "",
+                isGraphifyRunning: false,
+                isGraphifyShowOpen: false,
+                isGraphifyShowHtmlLoading: false,
+                graphifyShowHtml: "",
                 skillList: variableLink<modelMcp.IitemDetail[]>("Mcp"),
                 skillSelectList: [],
                 toolList: variableLink<modelMcp.Itool[]>("Mcp"),
                 toolSelected: variableLink<modelMcp.Itool>("Mcp"),
-                taskList: variableLink<modelMcp.Itask[]>("Mcp"),
-                taskSelected: variableLink<modelMcp.Itask>("Mcp"),
                 agentList: variableLink<modelMcp.Iagent[]>("Mcp"),
                 agentSelected: variableLink<modelMcp.Iagent>("Mcp"),
                 agentData: {} as modelMcp.Iagent,
@@ -1148,9 +1099,9 @@ export default class MenuItem implements Icontroller {
             onClickWorkspaceInfoClose: this.onClickWorkspaceInfoClose,
             onClickWorkspaceInfoTab: this.onClickWorkspaceInfoTab,
             onClickWorkspaceInfoSave: this.onClickWorkspaceInfoSave,
-            onClickRagStart: this.onClickRagStart,
-            onClickRagGraph: this.onClickRagGraph,
-            onClickRagGraphBack: this.onClickRagGraphBack,
+            onClickGraphifyStart: this.onClickGraphifyStart,
+            onClickGraphifyShow: this.onClickGraphifyShow,
+            onClickGraphifyShowBack: this.onClickGraphifyShowBack,
             onClickMenuSkill: this.onClickMenuSkill,
             onClickSkillUpload: this.onClickSkillUpload,
             onClickSkillDelete: this.onClickSkillDelete,
@@ -1160,8 +1111,6 @@ export default class MenuItem implements Icontroller {
             onClickSelectSkillBack: this.onClickSelectSkillBack,
             onClickMenuTool: this.onClickMenuTool,
             onClickToolOpen: this.onClickToolOpen,
-            onClickMenuTask: this.onClickMenuTask,
-            onClickTaskOpen: this.onClickTaskOpen,
             onClickMenuAgent: this.onClickMenuAgent,
             onClickAgentCreate: this.onClickAgentCreate,
             onClickAgentEdit: this.onClickAgentEdit,

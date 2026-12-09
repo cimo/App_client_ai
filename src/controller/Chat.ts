@@ -101,18 +101,7 @@ export default class Chat implements Icontroller {
 
         messageListState[messageIndex] = {
             ...messageListState[messageIndex],
-            ragCitationTabIndex: tabIndex
-        };
-
-        this.variableObject.messageList.state = messageListState;
-    };
-
-    private onClickDocumentParserTab = (messageIndex: number, tabIndex: number): void => {
-        const messageListState = this.variableObject.messageList.state.slice();
-
-        messageListState[messageIndex] = {
-            ...messageListState[messageIndex],
-            documentParserTabIndex: tabIndex
+            graphifyCitationTabIndex: tabIndex
         };
 
         this.variableObject.messageList.state = messageListState;
@@ -303,7 +292,6 @@ export default class Chat implements Icontroller {
                 isLogin: variableLink<boolean>("Mcp"),
                 toolSelected: variableLink<modelMcp.Itool>("Mcp"),
                 toolList: variableLink<modelMcp.Itool[]>("Mcp"),
-                taskSelected: variableLink<modelMcp.Itask>("Mcp"),
                 agentSelected: variableLink<modelMcp.Iagent>("Mcp"),
                 playwrightVideoSrc: variableLink<string>("Mcp"),
                 playwrightVideoName: variableLink<string>("Mcp"),
@@ -319,7 +307,6 @@ export default class Chat implements Icontroller {
             onClickButtonMessageSend: this.onClickButtonMessageSend,
             onClickCitationLink: this.onClickCitationLink,
             onClickCitationTab: this.onClickCitationTab,
-            onClickDocumentParserTab: this.onClickDocumentParserTab,
             onClickPlaywrightVideoShow: this.controllerMcp.playwrightVideoShow,
             onClickButtonLlmLogin: this.onClickButtonLlmLogin,
             onClickLlmLoginCopyUrl: this.onClickLlmLoginCopyUrl,

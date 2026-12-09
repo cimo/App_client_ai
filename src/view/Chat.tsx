@@ -63,18 +63,19 @@ export const message = (variableObject: modelChat.Ivariable, methodObject: model
 
                                         if (
                                             (value.assistantNoReason !== "" ||
-                                                value.ragCitationList ||
+                                                value.graphifyCitationList ||
                                                 value.securityScanner ||
-                                                value.documentParserList.length > 0 ||
+                                                value.antivirusScanner ||
+                                                value.browserChromeImage ||
                                                 value.playwright.action ||
                                                 value.llmAuthenticationUrl) &&
                                             typeof value.assistantNoReason === "string"
                                         ) {
-                                            if (value.ragCitationList) {
+                                            if (value.graphifyCitationList) {
                                                 resultList.push(
                                                     <details open>
                                                         <summary>
-                                                            <p>Result rag_search:</p>
+                                                            <p>Result graphify_search:</p>
                                                         </summary>
                                                         <div class="citation_wrapper">
                                                             <div class="view_pagination">
@@ -82,23 +83,23 @@ export const message = (variableObject: modelChat.Ivariable, methodObject: model
                                                                     onClick={() => {
                                                                         methodObject.onClickCitationTab(
                                                                             messageIndex,
-                                                                            Math.max(0, value.ragCitationTabIndex - 1)
+                                                                            Math.max(0, value.graphifyCitationTabIndex - 1)
                                                                         );
                                                                     }}
                                                                 >
                                                                     <i class="cls_icon">chevron_left</i>
                                                                 </button>
                                                                 <span class="label">
-                                                                    {value.ragCitationTabIndex + 1} / {value.ragCitationList.length}
+                                                                    {value.graphifyCitationTabIndex + 1} / {value.graphifyCitationList.length}
                                                                 </span>
                                                                 <button
                                                                     onClick={() => {
-                                                                        if (value.ragCitationList) {
+                                                                        if (value.graphifyCitationList) {
                                                                             methodObject.onClickCitationTab(
                                                                                 messageIndex,
                                                                                 Math.min(
-                                                                                    value.ragCitationList.length - 1,
-                                                                                    value.ragCitationTabIndex + 1
+                                                                                    value.graphifyCitationList.length - 1,
+                                                                                    value.graphifyCitationTabIndex + 1
                                                                                 )
                                                                             );
                                                                         }
@@ -110,11 +111,11 @@ export const message = (variableObject: modelChat.Ivariable, methodObject: model
                                                             {() => {
                                                                 const resultList: IvirtualNode[] = [];
 
-                                                                if (!value.ragCitationList) {
+                                                                if (!value.graphifyCitationList) {
                                                                     return resultList;
                                                                 }
 
-                                                                const citation = value.ragCitationList[value.ragCitationTabIndex];
+                                                                const citation = value.graphifyCitationList[value.graphifyCitationTabIndex];
 
                                                                 if (citation && typeof citation !== "string") {
                                                                     resultList.push(
@@ -122,7 +123,7 @@ export const message = (variableObject: modelChat.Ivariable, methodObject: model
                                                                             <p class="title">
                                                                                 <i class="cls_icon">text_snippet</i>
                                                                                 <span>
-                                                                                    [{value.ragCitationTabIndex + 1}] {citation.fileName}
+                                                                                    [{value.graphifyCitationTabIndex + 1}] {citation.fileName}
                                                                                 </span>
                                                                             </p>
                                                                             <a
@@ -161,62 +162,24 @@ export const message = (variableObject: modelChat.Ivariable, methodObject: model
                                                         <pre>{value.securityScanner}</pre>
                                                     </details>
                                                 );
-                                            } else if (value.documentParserList.length > 0) {
+                                            } else if (value.antivirusScanner) {
                                                 resultList.push(
-                                                    <details open class="markdown_wrapper">
+                                                    <details open class="scanner_wrapper">
                                                         <summary>
-                                                            <p>Result document_parser:</p>
+                                                            <p>Result antivirus_scanner:</p>
                                                         </summary>
-                                                        <div class="citation_wrapper">
-                                                            <div class="view_pagination">
-                                                                <button
-                                                                    onClick={() => {
-                                                                        methodObject.onClickDocumentParserTab(
-                                                                            messageIndex,
-                                                                            Math.max(0, value.documentParserTabIndex - 1)
-                                                                        );
-                                                                    }}
-                                                                >
-                                                                    <i class="cls_icon">chevron_left</i>
-                                                                </button>
-                                                                <span class="label">
-                                                                    {value.documentParserTabIndex + 1} / {value.documentParserList.length}
-                                                                </span>
-                                                                <button
-                                                                    onClick={() => {
-                                                                        methodObject.onClickDocumentParserTab(
-                                                                            messageIndex,
-                                                                            Math.min(
-                                                                                value.documentParserList.length - 1,
-                                                                                value.documentParserTabIndex + 1
-                                                                            )
-                                                                        );
-                                                                    }}
-                                                                >
-                                                                    <i class="cls_icon">chevron_right</i>
-                                                                </button>
-                                                            </div>
-                                                            <div class="box markdown">
-                                                                <p class="title">
-                                                                    <i class="cls_icon">text_snippet</i>
-                                                                    <span>
-                                                                        [{value.documentParserTabIndex + 1}]{" "}
-                                                                        {value.documentParserList[value.documentParserTabIndex].fileName}
-                                                                    </span>
-                                                                </p>
-                                                                <div
-                                                                    jsmvcfw-html={methodObject.markdownHtml(
-                                                                        value.documentParserList[value.documentParserTabIndex].markdown
-                                                                    )}
-                                                                ></div>
-                                                            </div>
-                                                        </div>
+                                                        <pre>{value.antivirusScanner}</pre>
                                                     </details>
                                                 );
-
-                                                if (value.assistantNoReason) {
-                                                    resultList.push(<pre>{value.assistantNoReason}</pre>);
-                                                }
+                                            } else if (value.browserChromeImage) {
+                                                resultList.push(
+                                                    <details open class="browser_wrapper">
+                                                        <summary>
+                                                            <p>Result browser_chrome:</p>
+                                                        </summary>
+                                                        <img src={`data:image/jpeg;base64,${value.browserChromeImage}`} />
+                                                    </details>
+                                                );
                                             } else if (value.playwright.action) {
                                                 resultList.push(
                                                     <details open class="playwright_container">
